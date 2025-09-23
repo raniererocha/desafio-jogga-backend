@@ -1,13 +1,18 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put } from '@nestjs/common';
 import { CreateLeadDto } from '../dto/create-lead.dto';
 import { CreateLeadCase } from '../usecases/create-lead.usecase';
 import { ListLeadCase } from '../usecases/list-leads.usecase';
+import { StartChattingCase } from '../usecases/start-chatting.usecase';
+import { ChangeLeadStatusDto } from '../dto/change-lead-status.dto';
+import { ChangeLeadStatusCase } from '../usecases/change-lead-status.usecase';
 
 @Controller('lead')
 export class LeadController {
   constructor(
     private readonly createLeadCase: CreateLeadCase,
     private readonly listLeadCase: ListLeadCase,
+    private readonly startChattingCase: StartChattingCase,
+    private readonly changeLeadStatusCase: ChangeLeadStatusCase,
   ) {}
 
   @Post('create')
@@ -15,8 +20,21 @@ export class LeadController {
     return await this.createLeadCase.execute(lead);
   }
 
+  @Put('change-status/:uuid')
+  async changeLeadStatus(
+    @Param('uuid') uuid: string,
+    @Body() statusBody: ChangeLeadStatusDto,
+  ) {
+    return await this.changeLeadStatusCase.execute(uuid, statusBody.status);
+  }
+
   @Get('list')
   async listLeads() {
     return await this.listLeadCase.execute();
+  }
+
+  @Patch('chat/:uuid')
+  async startChattingWithLead(@Param('uuid') uuid: string) {
+    return await this.startChattingCase.execute(uuid);
   }
 }
