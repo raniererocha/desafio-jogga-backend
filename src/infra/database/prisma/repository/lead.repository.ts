@@ -4,24 +4,29 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
-import { CreateLeadDto } from 'src/app/modules/leads/dto/create-lead.dto';
 import { ILeadRepository } from 'src/app/modules/leads/repository/lead.repository';
 import { PrismaService } from '../prisma.service';
 import { LeadTransform } from '../transformers/lead.transform';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
-import { StatusEnum } from 'src/app/modules/leads/entity/lead.entity';
+import {
+  LeadEntity,
+  StatusEnum,
+} from 'src/app/modules/leads/entity/lead.entity';
 
 @Injectable()
 export class PrismaLeadRepository implements ILeadRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(lead: CreateLeadDto) {
+  async create(entity: LeadEntity) {
     try {
+      const lead = LeadTransform.toDb(entity);
+
       const response = await this.prisma.lead.create({
         data: {
           name: lead.name,
           email: lead.email,
           phone: lead.phone,
+          slug: lead.slug,
         },
       });
 

@@ -3,6 +3,7 @@ import {
   LeadEntity,
   StatusEnum as EntityStatusEnum,
 } from 'src/app/modules/leads/entity/lead.entity';
+import { CreatePrismaLeadDto } from '../dto/create-prisma-lead.dto';
 
 export class LeadTransform {
   static fromDb(prismaLead: Lead) {
@@ -27,7 +28,14 @@ export class LeadTransform {
 
     return createdLead;
   }
-  static toDb() {}
+  static toDb(entity: LeadEntity): CreatePrismaLeadDto {
+    return {
+      email: entity.getEmail(),
+      name: entity.getName(),
+      phone: entity.getPhone(),
+      slug: entity.getSlug(),
+    };
+  }
 
   static getLeadStatusFromDb(leadStatus: EntityStatusEnum) {
     switch (leadStatus) {

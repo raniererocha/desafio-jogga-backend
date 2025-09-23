@@ -9,6 +9,7 @@ export class LeadEntity {
   private name: string;
   private email: string;
   private phone: string;
+  private slug: string;
   private status: StatusEnum;
   private createdAt: Date;
   private updatedAt: Date;
@@ -40,6 +41,7 @@ export class LeadEntity {
   }
   public setEmail(value: string): void {
     this.email = value;
+    this.generateSlug();
   }
 
   public getPhone(): string {
@@ -47,6 +49,7 @@ export class LeadEntity {
   }
   public setPhone(value: string): void {
     this.phone = value;
+    this.generateSlug();
   }
 
   public getStatus(): StatusEnum {
@@ -54,6 +57,15 @@ export class LeadEntity {
   }
   public setStatus(value: StatusEnum): void {
     this.status = value;
+    this.generateSlug();
+  }
+
+  public getSlug(): string {
+    return this.slug;
+  }
+
+  private generateSlug() {
+    this.slug = `${this.name?.replace(/\s+/g, '').toUpperCase()}-${this.phone?.replace(/\D+/g, '')}-${this.email.toUpperCase()}`;
   }
 
   public getCreatedAt(): Date {
