@@ -1,0 +1,70 @@
+/* eslint-disable @typescript-eslint/restrict-template-expressions */
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { CreateLeadDto } from 'src/app/modules/leads/dto/create-lead.dto';
+import { ILeadRepository } from 'src/app/modules/leads/repository/lead.repository';
+import { PrismaService } from '../prisma.service';
+import { LeadTransform } from '../transformers/lead.transform';
+import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
+import { StatusEnum } from 'src/app/modules/leads/entity/lead.entity';
+
+@Injectable()
+export class PrismaLeadRepository implements ILeadRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(lead: CreateLeadDto) {
+    try {
+      const response = await this.prisma.lead.create({
+        data: {
+          name: lead.name,
+          email: lead.email,
+          phone: lead.phone,
+        },
+      });
+
+      return LeadTransform.fromDb(response);
+    } catch (error) {
+      if (error instanceof PrismaClientKnownRequestError) {
+        // Erro de violação de restrição (ex: e-mail duplicado)
+        if (error.code === 'P2002') {
+          throw new ConflictException({
+            statusCode: 409,
+            message: 'Erro ao criar o lead.',
+            errors: {
+              field: error.meta?.target,
+              message: `O ${error.meta?.target} já existe.`,
+            },
+          });
+        }
+      }
+
+      // Para todos os outros erros não tratados, retorne um erro genérico
+      throw new InternalServerErrorException({
+        statusCode: 500,
+        message: 'Ocorreu um erro interno no servidor.',
+        errors: (error as Error).message,
+      });
+    }
+  }
+
+  async list() {
+    const list = await this.prisma.lead.findMany();
+    return list.map((response) => LeadTransform.fromDb(response));
+  }
+
+  async changeLeadStatus(leadUuid: string, leadStatus: StatusEnum) {
+    const response = await this.prisma.lead.update({
+      where: {
+        uuid: leadUuid,
+      },
+      data: {
+        status: LeadTransform.getLeadStatusFromDb(leadStatus),
+      },
+    });
+
+    return LeadTransform.fromDb(response);
+  }
+}
