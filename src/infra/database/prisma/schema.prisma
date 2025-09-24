@@ -13,23 +13,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum StatusEnum {
-  NEW
-  IN_CONTACT
-  CONVERTED
-}
-
 model Lead {
-  id        Int        @id @default(autoincrement())
-  uuid      String     @unique @default(cuid())
+  id        Int           @id @default(autoincrement())
+  uuid      String        @unique @default(cuid())
   name      String
-  email     String     @unique
+  email     String        @unique
   phone     String
   slug      String?
-  status    Status  @relation(fields: [statusId], references: [id])
+  status    Status        @relation(fields: [statusId], references: [id])
+  history   LeadHistory[]
   statusId  Int
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
   deletedAt DateTime?
 
   @@map("lead")
@@ -43,4 +38,18 @@ model Status {
   deletedAt DateTime?
 
   leads Lead[]
+
+  @@map("status")
+}
+
+model LeadHistory {
+  id        Int       @id @default(autoincrement())
+  lead      Lead      @relation(fields: [leadId], references: [id])
+  leadId    Int
+  action    String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@map("lead_history")
 }
