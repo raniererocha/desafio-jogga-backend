@@ -166,6 +166,7 @@ export class PrismaLeadRepository implements ILeadRepository {
   async countLeadsStatus() {
     const response = await this.prisma.status.findMany({
       select: {
+        id: true,
         name: true,
         _count: {
           select: {
@@ -175,6 +176,7 @@ export class PrismaLeadRepository implements ILeadRepository {
       },
     });
     const formattedValues = response.map((status) => ({
+      id: status.id,
       name: status.name,
       count: status._count.leads,
     }));
