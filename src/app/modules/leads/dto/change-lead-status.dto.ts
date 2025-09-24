@@ -1,7 +1,7 @@
 import { IsEnum } from 'class-validator';
-import { StatusEnum } from '../entity/lead.entity';
+import { LeadStatusEnum } from './lead-status.enum';
 
 export class ChangeLeadStatusDto {
-  @IsEnum(StatusEnum)
-  status: StatusEnum;
+  @IsEnum(LeadStatusEnum)
+  status: LeadStatusEnum;
 }

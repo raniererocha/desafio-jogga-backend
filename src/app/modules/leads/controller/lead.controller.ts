@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post, Put } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
 import { CreateLeadDto } from '../dto/create-lead.dto';
 import { CreateLeadCase } from '../usecases/create-lead.usecase';
 import { ListLeadCase } from '../usecases/list-leads.usecase';
@@ -12,7 +21,7 @@ export class LeadController {
     private readonly createLeadCase: CreateLeadCase,
     private readonly listLeadCase: ListLeadCase,
     private readonly startChattingCase: StartChattingCase,
-    private readonly changeLeadStatusCase: ChangeLeadStatusCase,
+    private readonly changeLeadStatusCase: ChangeLeadStatusCase
   ) {}
 
   @Post('create')
@@ -23,14 +32,19 @@ export class LeadController {
   @Put('change-status/:uuid')
   async changeLeadStatus(
     @Param('uuid') uuid: string,
-    @Body() statusBody: ChangeLeadStatusDto,
+    @Body() statusBody: ChangeLeadStatusDto
   ) {
     return await this.changeLeadStatusCase.execute(uuid, statusBody.status);
   }
 
   @Get('list')
-  async listLeads() {
-    return await this.listLeadCase.execute();
+  async listLeads(
+    @Query('perPage') perPage: number,
+    @Query('page') page: number,
+    @Query('search') search: string,
+    @Query('status') status: number
+  ) {
+    return await this.listLeadCase.execute(perPage, page, search, status);
   }
 
   @Patch('chat/:uuid')

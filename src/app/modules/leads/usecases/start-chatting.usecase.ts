@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ILeadRepository } from '../repository/lead.repository';
-import { StatusEnum } from '../entity/lead.entity';
+import { LeadStatusEnum } from '../dto/lead-status.enum';
 
 @Injectable()
 export class StartChattingCase {
@@ -9,6 +9,9 @@ export class StartChattingCase {
   ) {}
 
   async execute(uuid: string) {
-    return this.leadRepository.changeLeadStatus(uuid, StatusEnum.IN_CONTACT);
+    return this.leadRepository.changeLeadStatus(
+      uuid,
+      LeadStatusEnum.IN_CONTACT,
+    );
   }
 }
