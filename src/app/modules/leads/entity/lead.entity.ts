@@ -1,8 +1,5 @@
-export enum StatusEnum {
-  NEW = 'novo',
-  IN_CONTACT = 'em contato',
-  CONVERTED = 'convertido',
-}
+import { StatusEntity } from './status.entity';
+
 export class LeadEntity {
   private id: number;
   private uuid: string;
@@ -10,7 +7,7 @@ export class LeadEntity {
   private email: string;
   private phone: string;
   private slug: string;
-  private status: StatusEnum;
+  private status: StatusEntity;
   private createdAt: Date;
   private updatedAt: Date;
   private deletedAt: Date | null;
@@ -34,6 +31,7 @@ export class LeadEntity {
   }
   public setName(value: string): void {
     this.name = value;
+    this.generateSlug();
   }
 
   public getEmail(): string {
@@ -52,12 +50,11 @@ export class LeadEntity {
     this.generateSlug();
   }
 
-  public getStatus(): StatusEnum {
+  public getStatus(): StatusEntity {
     return this.status;
   }
-  public setStatus(value: StatusEnum): void {
+  public setStatus(value: StatusEntity): void {
     this.status = value;
-    this.generateSlug();
   }
 
   public getSlug(): string {
@@ -65,7 +62,7 @@ export class LeadEntity {
   }
 
   private generateSlug() {
-    this.slug = `${this.name?.replace(/\s+/g, '').toUpperCase()}-${this.phone?.replace(/\D+/g, '')}-${this.email.toUpperCase()}`;
+    this.slug = `${this.name?.replace(/\s+/g, '')?.toUpperCase()}-${this.phone?.replace(/\D+/g, '')}-${this.email?.toUpperCase()}`;
   }
 
   public getCreatedAt(): Date {
