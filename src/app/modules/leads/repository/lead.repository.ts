@@ -1,10 +1,20 @@
-import { LeadEntity, StatusEnum } from '../entity/lead.entity';
+import { LeadStatusEnum } from '../dto/lead-status.enum';
+import { LeadEntity } from '../entity/lead.entity';
 
 export interface ILeadRepository {
   create: (lead: LeadEntity) => Promise<LeadEntity>;
-  list: () => Promise<LeadEntity[]>;
+  list: (
+    perPage: number,
+    page: number,
+    search: string | undefined,
+    status: number | undefined
+  ) => Promise<{
+    page: number;
+    total: number;
+    data: LeadEntity[];
+  }>;
   changeLeadStatus: (
     leadUuid: string,
-    status: StatusEnum,
+    status: LeadStatusEnum
   ) => Promise<LeadEntity>;
 }

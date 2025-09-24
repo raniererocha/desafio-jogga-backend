@@ -26,10 +26,21 @@ model Lead {
   email     String     @unique
   phone     String
   slug      String?
-  status    StatusEnum @default(NEW)
+  status    Status  @relation(fields: [statusId], references: [id])
+  statusId  Int
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   deletedAt DateTime?
 
   @@map("lead")
+}
+
+model Status {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  leads Lead[]
 }
