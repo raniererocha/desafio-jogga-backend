@@ -7,5 +7,6 @@ export default {
 
   migrations: {
     path: path.resolve(__dirname, 'src/infra/database/prisma/migrations'),
+    seed: 'ts-node src/infra/database/prisma/seeds/database.ts',
   },
 } satisfies PrismaConfig;
