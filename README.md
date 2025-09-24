@@ -1,98 +1,160 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# API de Gerenciamento de Leads
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este é o backend de um sistema de gerenciamento de leads, construído com **NestJS**, **Prisma** e **TypeScript**. A API permite criar, listar e gerenciar o status de leads, além de fornecer alguns insights sobre a base de dados.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## 🏗️ Arquitetura
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+O projeto segue princípios da **Clean Architecture**, separando responsabilidades em camadas distintas para promover um código desacoplado, testável e de fácil manutenção.
 
-## Project setup
+### Camada de Domínio/Aplicação (`src/app`)
+- **Entities:** Representam os objetos de negócio (ex: `LeadEntity`). São classes puras sem dependências de frameworks.
+- **Use Cases:** Orquestram o fluxo de funcionalidades específicas (ex: `CreateLeadCase`). Encapsulam a lógica de negócio e dependem de abstrações (interfaces).
+- **Repositories (Interfaces):** Definem contratos para persistência de dados (ex: `ILeadRepository`). A aplicação depende dessas abstrações.
 
-```bash
-$ pnpm install
+### Camada de Infraestrutura (`src/infra`)
+- **Prisma:** Implementação do banco de dados usando o ORM Prisma.
+- **Repositories (Implementações):** Ex: `PrismaLeadRepository`, implementa as interfaces da aplicação e interage com o Prisma.
+- **Transformers:** Convertem modelos do Prisma para entidades da aplicação e vice-versa.
+
+### Camada de Apresentação (Controllers)
+- **Controllers do NestJS** (`src/app/modules/leads/controller`): Recebem requisições HTTP, validam dados (DTOs) e invocam os Use Cases apropriados.
+
+> O **Módulo de Injeção de Dependência** do NestJS conecta as camadas, injetando implementações concretas onde as abstrações são necessárias.
+
+---
+
+## 📁 Estrutura de Pastas
+
+```plaintext
+/src/
+├── app/
+│   └── modules/
+│       └── leads/
+│           ├── controller/   # Endpoints HTTP
+│           ├── dto/          # Data Transfer Objects (validação)
+│           ├── entity/       # Entidades de negócio
+│           ├── enum/         # Enums do módulo
+│           ├── repository/   # Interfaces dos repositórios
+│           └── usecases/     # Casos de uso (lógica de negócio)
+└── infra/
+  └── database/
+    └── prisma/
+      ├── repository/     # Repositórios com Prisma
+      ├── transformers/   # Conversores Prisma <-> Entidades
+      └── prisma.service.ts # Serviço de conexão do Prisma
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ pnpm run start
+## 🚦 Rotas da API (Endpoints)
 
-# watch mode
-$ pnpm run start:dev
+### Criar Lead
 
-# production mode
-$ pnpm run start:prod
-```
+- **URL:** `/lead/create`
+- **Método:** `POST`
+- **Body (JSON):**
+  ```json
+  {
+  "name": "Fulano de Tal",
+  "email": "fulano@example.com",
+  "phone": "11999998888"
+  }
+  ```
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ pnpm run test
+### Listar Leads
 
-# e2e tests
-$ pnpm run test:e2e
+- **URL:** `/lead/list`
+- **Método:** `GET`
+- **Query Params:**
+  - `page` (number, opcional, default: 1): Número da página.
+  - `perPage` (number, opcional, default: 5): Itens por página.
+  - `search` (string, opcional): Busca por nome, e-mail ou telefone.
+  - `status` (number, opcional): ID do status para filtro.
 
-# test coverage
-$ pnpm run test:cov
-```
+> Exemplo: `/lead/list?page=1&perPage=10&search=fulano`
 
-## Deployment
+---
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+### Alterar Status do Lead
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+- **URL:** `/lead/change-status/:uuid`
+- **Método:** `PUT`
+- **URL Params:** `uuid` (string, obrigatório): UUID do lead.
+- **Body (JSON):**
+  ```json
+  {
+  "status": 2 // ID do novo status (ex: 2 para "Em Contato")
+  }
+  ```
+> Os valores de status são baseados no `LeadStatusEnum`.
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+---
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Iniciar Conversa com Lead
 
-## Resources
+- **URL:** `/lead/chat/:uuid`
+- **Método:** `PATCH`
+- **URL Params:** `uuid` (string, obrigatório): UUID do lead.
 
-Check out a few resources that may come in handy when working with NestJS:
+---
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+### Obter Últimas 5 Atualizações
 
-## Support
+- **URL:** `/lead/last-five`
+- **Método:** `GET`
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+### Contar Leads por Status
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+- **URL:** `/lead/leads-by-status`
+- **Método:** `GET`
+- **Resposta Exemplo:**
+  ```json
+  [
+  { "name": "Potencial", "count": 15 },
+  { "name": "Em Contato", "count": 8 },
+  { "name": "Reunião Agendada", "count": 3 }
+  ]
+  ```
 
-## License
+---
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## ▶️ Como Executar o Projeto
+
+1. **Clone o repositório:**
+   ```bash
+   git clone <URL_DO_SEU_REPOSITORIO>
+   cd backend
+   ```
+
+2. **Instale as dependências:**
+   ```bash
+   npm install
+   ```
+
+3. **Configure as variáveis de ambiente:**
+   - Crie um arquivo `.env` na raiz do projeto (`/backend`).
+   - Exemplo de configuração para PostgreSQL:
+   ```env
+   DATABASE_URL="postgresql://user:password@localhost:5432/mydatabase?schema=public"
+   ```
+
+4. **Execute as migrações do Prisma:**
+   ```bash
+   npx prisma migrate dev
+   ```
+   > Opcional: Popule o banco com dados iniciais usando um arquivo de seed do Prisma.
+
+5. **Inicie a aplicação em modo de desenvolvimento:**
+   ```bash
+   npm run start:dev
+   ```
+
+A API estará disponível em [http://localhost:3001](http://localhost:3001)
+
+---
