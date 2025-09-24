@@ -1,4 +1,4 @@
-import { LeadStatusEnum } from '../dto/lead-status.enum';
+import { LeadStatusEnum } from '../enum/lead-status.enum';
 import { LeadEntity } from '../entity/lead.entity';
 
 export interface ILeadRepository {

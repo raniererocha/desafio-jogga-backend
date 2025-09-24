@@ -9,7 +9,7 @@ import { PrismaService } from '../prisma.service';
 import { LeadTransform } from '../transformers/lead.transform';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { LeadEntity } from 'src/app/modules/leads/entity/lead.entity';
-import { LeadStatusEnum } from 'src/app/modules/leads/dto/lead-status.enum';
+import { LeadStatusEnum } from 'src/app/modules/leads/enum/lead-status.enum';
 
 @Injectable()
 export class PrismaLeadRepository implements ILeadRepository {

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ILeadRepository } from '../repository/lead.repository';
-import { LeadStatusEnum } from '../dto/lead-status.enum';
+import { LeadStatusEnum } from '../enum/lead-status.enum';
 
 @Injectable()
 export class ChangeLeadStatusCase {
