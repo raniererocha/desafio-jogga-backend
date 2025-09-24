@@ -1,10 +1,11 @@
-import { LeadHistoryActionEnum } from '../enum/lead-history-action.enum';
 import { LeadEntity } from './lead.entity';
 
 export class HistoryEntity {
   private id: number;
   private lead: LeadEntity;
-  private action: LeadHistoryActionEnum;
+  private action: string;
+  private from: string | null;
+  private to: string | null;
   private createdAt: Date;
   private updatedAt: Date;
   private deletedAt: Date | null;
@@ -23,11 +24,25 @@ export class HistoryEntity {
     this.lead = value;
   }
 
-  public getAction(): LeadHistoryActionEnum {
+  public getAction(): string {
     return this.action;
   }
-  public setAction(value: LeadHistoryActionEnum): void {
+  public setAction(value: string): void {
     this.action = value;
+  }
+
+  public getFrom(): string | null {
+    return this.from;
+  }
+  public setFrom(value: string | null): void {
+    this.from = value;
+  }
+
+  public getTo(): string | null {
+    return this.to;
+  }
+  public setTo(value: string | null): void {
+    this.to = value;
   }
 
   public getCreatedAt(): Date {

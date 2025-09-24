@@ -1,4 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/restrict-template-expressions */
+
 import {
   ConflictException,
   Injectable,
@@ -10,6 +13,8 @@ import { LeadTransform } from '../transformers/lead.transform';
 import { PrismaClientKnownRequestError } from '@prisma/client/runtime/library';
 import { LeadEntity } from 'src/app/modules/leads/entity/lead.entity';
 import { LeadStatusEnum } from 'src/app/modules/leads/enum/lead-status.enum';
+import { LeadHistoryActionEnum } from 'src/app/modules/leads/enum/lead-history-action.enum';
+import { LeadHistoryTransform } from '../transformers/leadHistory.transform';
 
 @Injectable()
 export class PrismaLeadRepository implements ILeadRepository {
@@ -19,17 +24,27 @@ export class PrismaLeadRepository implements ILeadRepository {
     try {
       const lead = LeadTransform.toDb(entity);
 
-      const response = await this.prisma.lead.create({
-        data: {
-          name: lead.name,
-          email: lead.email,
-          phone: lead.phone,
-          slug: lead.slug,
-          statusId: 1,
-        },
-        include: {
-          status: true,
-        },
+      const response = await this.prisma.$transaction(async (tx) => {
+        const response = await tx.lead.create({
+          data: {
+            name: lead.name,
+            email: lead.email,
+            phone: lead.phone,
+            slug: lead.slug,
+            statusId: 1,
+          },
+          include: {
+            status: true,
+          },
+        });
+
+        await tx.leadHistory.create({
+          data: {
+            leadId: response.id,
+            action: LeadHistoryActionEnum.CREATED,
+          },
+        });
+        return response;
       });
 
       return LeadTransform.fromDb(response);
@@ -91,18 +106,78 @@ export class PrismaLeadRepository implements ILeadRepository {
   }
 
   async changeLeadStatus(leadUuid: string, leadStatus: LeadStatusEnum) {
-    const response = await this.prisma.lead.update({
-      where: {
-        uuid: leadUuid,
-      },
-      data: {
-        statusId: leadStatus,
-      },
-      include: {
-        status: true,
-      },
+    const response = await this.prisma.$transaction(async (tx) => {
+      const oldLeadStatus = await tx.lead.findFirst({
+        where: {
+          uuid: leadUuid,
+        },
+        select: {
+          status: { select: { name: true } },
+        },
+      });
+      const response = await tx.lead.update({
+        where: {
+          uuid: leadUuid,
+        },
+        data: {
+          statusId: leadStatus,
+        },
+        include: {
+          status: true,
+        },
+      });
+
+      await tx.leadHistory.create({
+        data: {
+          leadId: response.id,
+          action: LeadHistoryActionEnum.STATUS_CHANGED,
+          from: oldLeadStatus?.status.name,
+          to: response.status.name,
+        },
+      });
+
+      return response;
     });
 
     return LeadTransform.fromDb(response);
+  }
+
+  async listLastUpdates() {
+    const lastFiveUpdates = await this.prisma.leadHistory.findMany({
+      orderBy: {
+        id: 'desc',
+      },
+      include: {
+        lead: {
+          select: {
+            uuid: true,
+            name: true,
+          },
+        },
+      },
+      take: 5,
+    });
+
+    return lastFiveUpdates.map((historic) =>
+      LeadHistoryTransform.fromDb(historic)
+    );
+  }
+
+  async countLeadsStatus() {
+    const response = await this.prisma.status.findMany({
+      select: {
+        name: true,
+        _count: {
+          select: {
+            leads: true,
+          },
+        },
+      },
+    });
+    const formattedValues = response.map((status) => ({
+      name: status.name,
+      count: status._count.leads,
+    }));
+    return formattedValues;
   }
 }

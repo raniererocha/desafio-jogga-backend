@@ -14,6 +14,8 @@ import { ListLeadCase } from '../usecases/list-leads.usecase';
 import { StartChattingCase } from '../usecases/start-chatting.usecase';
 import { ChangeLeadStatusDto } from '../dto/change-lead-status.dto';
 import { ChangeLeadStatusCase } from '../usecases/change-lead-status.usecase';
+import { GetLastFiveUpdatesCase } from '../usecases/get-last-five-updates.usecase';
+import { GetLeadsByStatusCase } from '../usecases/get-leads-by-status.usecase';
 
 @Controller('lead')
 export class LeadController {
@@ -21,7 +23,9 @@ export class LeadController {
     private readonly createLeadCase: CreateLeadCase,
     private readonly listLeadCase: ListLeadCase,
     private readonly startChattingCase: StartChattingCase,
-    private readonly changeLeadStatusCase: ChangeLeadStatusCase
+    private readonly changeLeadStatusCase: ChangeLeadStatusCase,
+    private readonly getLastFiveUpdatesCase: GetLastFiveUpdatesCase,
+    private readonly getLeadsByStatusCase: GetLeadsByStatusCase
   ) {}
 
   @Post('create')
@@ -50,5 +54,15 @@ export class LeadController {
   @Patch('chat/:uuid')
   async startChattingWithLead(@Param('uuid') uuid: string) {
     return await this.startChattingCase.execute(uuid);
+  }
+
+  @Get('last-five')
+  async getLastFiveUpdates() {
+    return await this.getLastFiveUpdatesCase.execute();
+  }
+
+  @Get('leads-by-status')
+  async getLeadsByStatus() {
+    return await this.getLeadsByStatusCase.execute();
   }
 }

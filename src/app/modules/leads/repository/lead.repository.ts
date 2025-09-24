@@ -1,5 +1,7 @@
 import { LeadStatusEnum } from '../enum/lead-status.enum';
 import { LeadEntity } from '../entity/lead.entity';
+import { HistoryEntity } from '../entity/history.entity';
+import { LeadCountByStatusDto } from '../dto/leads-count-by-status.dto';
 
 export interface ILeadRepository {
   create: (lead: LeadEntity) => Promise<LeadEntity>;
@@ -17,4 +19,6 @@ export interface ILeadRepository {
     leadUuid: string,
     status: LeadStatusEnum
   ) => Promise<LeadEntity>;
+  listLastUpdates: () => Promise<HistoryEntity[]>;
+  countLeadsStatus: () => Promise<LeadCountByStatusDto[]>;
 }

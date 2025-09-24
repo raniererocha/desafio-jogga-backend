@@ -47,6 +47,8 @@ model LeadHistory {
   lead      Lead      @relation(fields: [leadId], references: [id])
   leadId    Int
   action    String
+  from      String?
+  to        String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
