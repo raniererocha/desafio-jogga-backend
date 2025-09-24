@@ -8,7 +8,7 @@ export class ListLeadCase {
   ) {}
 
   async execute(
-    perPage: number = 10,
+    perPage: number = 5,
     page: number = 1,
     search: string | undefined = undefined,
     status: number | undefined = undefined
